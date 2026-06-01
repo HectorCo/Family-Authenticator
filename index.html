@@ -2,217 +2,333 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FamiliaAuth - Autenticador Familiar</title>
-    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiRmFtaWxpYUF1dGgiLCJzaG9ydF9uYW1lIjoiRmFtaWxpYUF1dGgiLCJzdGFydF91cmwiOiIuIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJiYWNrZ3JvdW5kX2NvbG9yIjoiI2Y1ZjVmNSIsInRoZW1lX2NvbG9yIjoiIzE4NzdjMyJ9">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f172a">
+    <title>Family Authenticator</title>
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiRmFtaWx5IEF1dGhlbnRpY2F0b3IiLCJzaG9ydF9uYW1lIjoiRmFtaWx5QXV0aCIsInN0YXJ0X3VybCI6Ii4iLCJkaXNwbGF5Ijoic3RhbmRhbG9uZSIsImJhY2tncm91bmRfY29sb3IiOiIjMGYxNzJhIiwidGhlbWVfY29sb3IiOiIjMGYxNzJhIn0=">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --bg-card: rgba(30, 41, 59, 0.7);
+            --bg-glass: rgba(30, 41, 59, 0.4);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent: #6366f1;
+            --accent-light: #818cf8;
+            --accent-dark: #4f46e5;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --danger-dark: #dc2626;
+            --border: rgba(148, 163, 184, 0.1);
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+            --shadow-glow: 0 0 20px rgba(99, 102, 241, 0.15);
+            --radius-sm: 8px;
+            --radius: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+        }
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            scroll-behavior: smooth;
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
             min-height: 100vh;
-            padding: 20px;
-            color: #333;
+            color: var(--text-primary);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
+        }
+
+        /* Animated background gradient */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(99, 102, 241, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.06) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(59, 130, 246, 0.04) 0%, transparent 60%);
+            animation: bgFloat 20s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes bgFloat {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(30px, -30px) rotate(1deg); }
+            66% { transform: translate(-20px, 20px) rotate(-1deg); }
         }
 
         .container {
-            max-width: 600px;
+            position: relative;
+            z-index: 1;
+            max-width: 640px;
             margin: 0 auto;
+            padding: 24px 20px 40px;
         }
 
-        header {
+        /* Header */
+        .app-header {
             text-align: center;
-            color: white;
-            margin-bottom: 30px;
+            padding: 32px 0 40px;
+            position: relative;
         }
 
-        header h1 {
-            font-size: 2rem;
-            margin-bottom: 8px;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
-        }
-
-        header p {
-            opacity: 0.9;
-            font-size: 1rem;
-        }
-
-        .card {
-            background: white;
-            border-radius: 16px;
-            padding: 24px;
-            margin-bottom: 16px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-
-        .card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 14px 50px rgba(0,0,0,0.15);
-        }
-
-        .card-header {
+        .app-logo {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            border-radius: var(--radius-lg);
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            margin-bottom: 16px;
-        }
-
-        .card-title {
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: #2d3748;
-        }
-
-        .btn {
-            border: none;
-            border-radius: 10px;
-            padding: 12px 24px;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .btn-primary {
-            background: #1877c3;
-            color: white;
-            width: 100%;
             justify-content: center;
+            font-size: 28px;
+            box-shadow: var(--shadow-glow), var(--shadow-lg);
+            position: relative;
+            overflow: hidden;
         }
 
-        .btn-primary:hover {
-            background: #1565a8;
-            transform: translateY(-1px);
+        .app-logo::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.1) 100%);
         }
 
-        .btn-danger {
-            background: #e53e3e;
-            color: white;
-            padding: 8px 16px;
-            font-size: 0.85rem;
-        }
-
-        .btn-danger:hover {
-            background: #c53030;
-        }
-
-        .btn-secondary {
-            background: #edf2f7;
-            color: #4a5568;
-            padding: 8px 16px;
-            font-size: 0.85rem;
-        }
-
-        .btn-secondary:hover {
-            background: #e2e8f0;
-        }
-
-        .form-group {
-            margin-bottom: 16px;
-        }
-
-        .form-group label {
-            display: block;
+        .app-header h1 {
+            font-size: 1.75rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
             margin-bottom: 6px;
-            font-weight: 600;
-            color: #4a5568;
-            font-size: 0.9rem;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
         }
 
-        .form-group input {
-            width: 100%;
-            padding: 12px 16px;
-            border: 2px solid #e2e8f0;
-            border-radius: 10px;
-            font-size: 1rem;
-            transition: border-color 0.2s;
+        .app-header p {
+            color: var(--text-secondary);
+            font-size: 0.9375rem;
+            font-weight: 400;
         }
 
-        .form-group input:focus {
-            outline: none;
-            border-color: #1877c3;
+        /* Card */
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 6px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
         }
 
-        .token-card {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+        .card-inner {
+            background: linear-gradient(180deg, rgba(255,255,255,0.03) 0%, transparent 100%);
+            border-radius: calc(var(--radius-xl) - 4px);
             padding: 20px;
-            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
-            border-radius: 12px;
-            border: 2px solid transparent;
-            transition: all 0.3s;
         }
 
-        .token-card:hover {
-            border-color: #1877c3;
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 24px;
+            background: var(--bg-secondary);
+            padding: 4px;
+            border-radius: var(--radius);
         }
 
-        .token-info {
+        .tab {
             flex: 1;
+            padding: 10px 16px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            border-radius: calc(var(--radius) - 4px);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .tab:hover {
+            color: var(--text-secondary);
+        }
+
+        .tab.active {
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+        }
+
+        /* Token Card */
+        .token-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .token-item {
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, rgba(30, 41, 59, 0.5) 100%);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .token-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(180deg, var(--accent), var(--accent-dark));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .token-item:hover {
+            border-color: rgba(99, 102, 241, 0.2);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .token-item:hover::before {
+            opacity: 1;
+        }
+
+        .token-icon {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, var(--accent-dark), var(--accent));
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25);
+        }
+
+        .token-content {
+            flex: 1;
+            min-width: 0;
         }
 
         .token-name {
             font-weight: 700;
-            font-size: 1.1rem;
-            color: #2d3748;
-            margin-bottom: 4px;
+            font-size: 0.9375rem;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .token-user {
-            font-size: 0.85rem;
-            color: #718096;
-            margin-bottom: 8px;
+            font-size: 0.8125rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .token-code {
-            font-family: 'Courier New', monospace;
-            font-size: 2rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.75rem;
             font-weight: 700;
-            color: #1877c3;
+            color: var(--text-primary);
             letter-spacing: 4px;
             user-select: all;
+            line-height: 1;
         }
 
-        .token-actions {
+        .token-code.updating {
+            animation: codePulse 0.3s ease;
+        }
+
+        @keyframes codePulse {
+            0% { opacity: 0.5; transform: scale(0.98); }
+            50% { opacity: 1; transform: scale(1.02); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .token-timer {
             display: flex;
             flex-direction: column;
+            align-items: center;
             gap: 8px;
-            align-items: flex-end;
+            flex-shrink: 0;
         }
 
-        .timer {
-            width: 48px;
-            height: 48px;
+        .timer-ring {
+            width: 44px;
+            height: 44px;
             position: relative;
         }
 
-        .timer svg {
+        .timer-ring svg {
             transform: rotate(-90deg);
+            width: 100%;
+            height: 100%;
         }
 
-        .timer circle {
+        .timer-ring circle {
             fill: none;
-            stroke-width: 4;
+            stroke-width: 3;
         }
 
-        .timer .bg {
-            stroke: #e2e8f0;
+        .timer-ring .bg {
+            stroke: var(--bg-tertiary);
         }
 
-        .timer .progress {
-            stroke: #1877c3;
+        .timer-ring .progress {
+            stroke: var(--accent);
             stroke-linecap: round;
-            transition: stroke-dashoffset 0.5s linear;
+            transition: stroke-dashoffset 0.5s linear, stroke 0.3s;
+        }
+
+        .timer-ring .progress.warning {
+            stroke: var(--warning);
+        }
+
+        .timer-ring .progress.danger {
+            stroke: var(--danger);
         }
 
         .timer-text {
@@ -220,36 +336,201 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            font-size: 0.75rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.6875rem;
             font-weight: 700;
-            color: #4a5568;
+            color: var(--text-secondary);
         }
 
+        .btn-icon {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            padding: 0;
+        }
+
+        .btn-icon:hover {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        /* Buttons */
+        .btn {
+            border: none;
+            border-radius: var(--radius);
+            padding: 12px 24px;
+            font-family: inherit;
+            font-size: 0.9375rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 100%);
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover::after {
+            opacity: 1;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            color: white;
+            width: 100%;
+            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+            font-size: 0.875rem;
+            padding: 10px 20px;
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border-color: rgba(148, 163, 184, 0.2);
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            font-size: 0.875rem;
+            padding: 10px 20px;
+        }
+
+        .btn-danger:hover {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            padding: 8px 16px;
+        }
+
+        .btn-ghost:hover {
+            color: var(--text-secondary);
+            background: rgba(255,255,255,0.03);
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 0.8125rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-family: inherit;
+            font-size: 0.9375rem;
+            color: var(--text-primary);
+            transition: all 0.2s;
+            outline: none;
+        }
+
+        .form-group input::placeholder,
+        .form-group textarea::placeholder {
+            color: var(--text-muted);
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        /* Empty State */
         .empty-state {
             text-align: center;
-            padding: 40px 20px;
-            color: #718096;
+            padding: 48px 24px;
+            color: var(--text-muted);
         }
 
-        .empty-state svg {
-            width: 64px;
-            height: 64px;
-            margin-bottom: 16px;
-            opacity: 0.5;
+        .empty-state-icon {
+            width: 72px;
+            height: 72px;
+            margin: 0 auto 20px;
+            background: var(--bg-secondary);
+            border-radius: var(--radius-xl);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            border: 1px solid var(--border);
         }
 
+        .empty-state h3 {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .empty-state p {
+            font-size: 0.875rem;
+        }
+
+        /* Modal */
         .modal-overlay {
             display: none;
             position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0,0,0,0.5);
+            inset: 0;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
             z-index: 1000;
-            align-items: center;
+            align-items: flex-end;
             justify-content: center;
-            padding: 20px;
+            padding: 0;
         }
 
         .modal-overlay.active {
@@ -257,109 +538,153 @@
         }
 
         .modal {
-            background: white;
-            border-radius: 20px;
-            padding: 32px;
-            max-width: 500px;
+            background: var(--bg-secondary);
+            border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+            padding: 24px;
             width: 100%;
+            max-width: 640px;
             max-height: 90vh;
             overflow-y: auto;
-            animation: modalIn 0.3s ease;
+            animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            border-top: 1px solid var(--border);
         }
 
-        @keyframes modalIn {
+        @keyframes slideUp {
             from {
                 opacity: 0;
-                transform: scale(0.9);
+                transform: translateY(40px);
             }
             to {
                 opacity: 1;
-                transform: scale(1);
+                transform: translateY(0);
             }
         }
 
-        .modal h2 {
-            margin-bottom: 20px;
-            color: #2d3748;
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+
+        .modal-header h2 {
+            font-size: 1.25rem;
+            font-weight: 700;
         }
 
         .modal-close {
-            position: absolute;
-            top: 16px;
-            right: 16px;
-            background: none;
+            width: 36px;
+            height: 36px;
             border: none;
-            font-size: 1.5rem;
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
             cursor: pointer;
-            color: #718096;
-        }
-
-        .qr-preview {
-            background: #f7fafc;
-            border-radius: 12px;
-            padding: 20px;
-            text-align: center;
-            margin: 16px 0;
-            font-family: monospace;
-            word-break: break-all;
-            font-size: 0.85rem;
-            color: #4a5568;
-            border: 2px dashed #cbd5e0;
-        }
-
-        .share-section {
-            margin-top: 20px;
-            padding-top: 20px;
-            border-top: 1px solid #e2e8f0;
-        }
-
-        .share-url {
-            background: #edf2f7;
-            padding: 12px;
-            border-radius: 8px;
-            font-size: 0.85rem;
-            word-break: break-all;
-            margin: 8px 0;
-            font-family: monospace;
-        }
-
-        .tabs {
+            border-radius: var(--radius);
             display: flex;
-            gap: 8px;
-            margin-bottom: 20px;
-            border-bottom: 2px solid #e2e8f0;
-            padding-bottom: 8px;
-        }
-
-        .tab {
-            padding: 8px 16px;
-            border: none;
-            background: none;
-            cursor: pointer;
-            font-weight: 600;
-            color: #718096;
-            border-radius: 8px;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
             transition: all 0.2s;
         }
 
-        .tab.active {
-            color: #1877c3;
-            background: #ebf8ff;
+        .modal-close:hover {
+            background: var(--danger);
+            color: white;
         }
 
+        /* QR Preview */
+        .qr-preview {
+            background: var(--bg-primary);
+            border: 1px dashed var(--bg-tertiary);
+            border-radius: var(--radius);
+            padding: 20px;
+            text-align: center;
+            margin: 16px 0;
+            font-family: 'JetBrains Mono', monospace;
+            word-break: break-all;
+            font-size: 0.8125rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .qr-preview.valid {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.05);
+            color: var(--success);
+        }
+
+        .qr-preview.invalid {
+            border-color: var(--danger);
+            background: rgba(239, 68, 68, 0.05);
+            color: var(--danger);
+        }
+
+        /* Share Section */
+        .share-section {
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+        }
+
+        .share-section h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .share-section > p {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+
+        .share-url {
+            background: var(--bg-primary);
+            padding: 14px;
+            border-radius: var(--radius);
+            font-size: 0.75rem;
+            word-break: break-all;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--accent-light);
+            border: 1px solid var(--border);
+            line-height: 1.6;
+        }
+
+        /* Export/Import Grid */
+        .action-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .action-grid .btn {
+            width: 100%;
+        }
+
+        /* Toast */
         .toast {
             position: fixed;
             bottom: 24px;
             left: 50%;
             transform: translateX(-50%) translateY(100px);
-            background: #2d3748;
-            color: white;
-            padding: 12px 24px;
-            border-radius: 12px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            padding: 14px 24px;
+            border-radius: var(--radius-lg);
             font-weight: 600;
+            font-size: 0.875rem;
             opacity: 0;
-            transition: all 0.3s;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
             z-index: 2000;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-lg);
+            backdrop-filter: blur(12px);
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
 
         .toast.show {
@@ -367,114 +692,298 @@
             opacity: 1;
         }
 
-        .family-badge {
-            display: inline-flex;
+        .toast-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
             align-items: center;
-            gap: 6px;
-            background: #c6f6d5;
-            color: #22543d;
-            padding: 4px 12px;
-            border-radius: 20px;
+            justify-content: center;
             font-size: 0.75rem;
-            font-weight: 700;
         }
 
-        .export-import {
+        .toast-icon.success {
+            background: var(--success);
+            color: white;
+        }
+
+        .toast-icon.error {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* Section Title */
+        .section-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            padding-left: 4px;
+        }
+
+        /* Stats */
+        .stats-row {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: repeat(3, 1fr);
             gap: 12px;
-            margin-top: 16px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px 12px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-light);
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 0.6875rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Footer */
+        .app-footer {
+            text-align: center;
+            padding: 32px 0 16px;
+            color: var(--text-muted);
+            font-size: 0.8125rem;
+        }
+
+        .app-footer p {
+            margin-bottom: 4px;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--bg-tertiary);
+            border-radius: 3px;
+        }
+
+        /* Responsive */
+        @media (min-width: 640px) {
+            .modal-overlay {
+                align-items: center;
+                padding: 20px;
+            }
+
+            .modal {
+                border-radius: var(--radius-xl);
+                border: 1px solid var(--border);
+            }
         }
 
         @media (max-width: 480px) {
             .token-code {
                 font-size: 1.5rem;
+                letter-spacing: 2px;
             }
-            
-            .export-import {
+
+            .action-grid {
                 grid-template-columns: 1fr;
             }
+
+            .stats-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .token-item {
+            animation: fadeIn 0.4s ease backwards;
+        }
+
+        .token-item:nth-child(1) { animation-delay: 0.05s; }
+        .token-item:nth-child(2) { animation-delay: 0.1s; }
+        .token-item:nth-child(3) { animation-delay: 0.15s; }
+        .token-item:nth-child(4) { animation-delay: 0.2s; }
+        .token-item:nth-child(5) { animation-delay: 0.25s; }
+
+        /* Floating action button for mobile */
+        .fab {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            color: white;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.4);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            transition: all 0.3s;
+        }
+
+        .fab:hover {
+            transform: scale(1.05) rotate(90deg);
+            box-shadow: 0 6px 24px rgba(99, 102, 241, 0.5);
+        }
+
+        @media (max-width: 640px) {
+            .fab {
+                display: flex;
+            }
+            
+            .desktop-add-btn {
+                display: none;
+            }
+        }
+
+        /* Copy feedback */
+        .copy-feedback {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: var(--success);
+            color: white;
+            padding: 8px 16px;
+            border-radius: var(--radius);
+            font-size: 0.875rem;
+            font-weight: 600;
+            pointer-events: none;
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 10;
+        }
+
+        .copy-feedback.show {
+            transform: translate(-50%, -50%) scale(1);
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <header>
-            <h1>🔐 FamiliaAuth</h1>
-            <p>Autenticador TOTP para tu familia</p>
+        <header class="app-header">
+            <div class="app-logo">🔐</div>
+            <h1>Family Authenticator</h1>
+            <p>Autenticación segura para tu familia</p>
         </header>
 
         <div class="card">
-            <div class="tabs">
-                <button class="tab active" onclick="showTab('tokens')">Tokens</button>
-                <button class="tab" onclick="showTab('manage')">Gestionar</button>
-            </div>
+            <div class="card-inner">
+                <div class="tabs">
+                    <button class="tab active" onclick="showTab('tokens')">Tokens</button>
+                    <button class="tab" onclick="showTab('manage')">Gestionar</button>
+                </div>
 
-            <div id="tokens-tab">
-                <div id="tokens-list">
-                    <div class="empty-state">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
-                        </svg>
-                        <p>No hay tokens configurados</p>
-                        <p style="font-size: 0.9rem; margin-top: 8px;">Añade tu primer token de autenticación</p>
+                <div id="tokens-tab">
+                    <div id="tokens-list">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">🔑</div>
+                            <h3>No hay tokens configurados</h3>
+                            <p>Añade tu primer token de autenticación</p>
+                        </div>
                     </div>
-                </div>
-                <button class="btn btn-primary" onclick="openModal()" style="margin-top: 16px;">
-                    <span>+</span> Añadir Token
-                </button>
-            </div>
-
-            <div id="manage-tab" style="display: none;">
-                <div class="card-header">
-                    <span class="card-title">Configuración Familiar</span>
-                </div>
-                
-                <div class="form-group">
-                    <label>Nombre del administrador familiar</label>
-                    <input type="text" id="admin-name" placeholder="Ej: Papá, Mamá...">
-                </div>
-
-                <div class="share-section">
-                    <h3 style="margin-bottom: 12px; color: #2d3748;">Compartir configuración</h3>
-                    <p style="font-size: 0.9rem; color: #718096; margin-bottom: 12px;">
-                        Copia este enlace para compartir todos los tokens con tu familia. 
-                        <strong>¡Guárdalo en un lugar seguro!</strong>
-                    </p>
-                    <button class="btn btn-secondary" onclick="generateShareLink()" style="width: 100%; margin-bottom: 12px;">
-                        Generar enlace de familia
+                    <button class="btn btn-primary desktop-add-btn" onclick="openModal()" style="margin-top: 20px;">
+                        <span>+</span> Añadir Token
                     </button>
-                    <div id="share-container" style="display: none;">
-                        <div class="share-url" id="share-url"></div>
-                        <button class="btn btn-primary" onclick="copyShareLink()" style="margin-top: 8px;">
-                            Copiar enlace
-                        </button>
+                </div>
+
+                <div id="manage-tab" style="display: none;">
+                    <p class="section-title">Resumen</p>
+                    <div class="stats-row">
+                        <div class="stat-box">
+                            <div class="stat-value" id="stat-count">0</div>
+                            <div class="stat-label">Tokens</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value" id="stat-active">0</div>
+                            <div class="stat-label">Activos</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value" id="stat-family">-</div>
+                            <div class="stat-label">Familia</div>
+                        </div>
                     </div>
-                </div>
 
-                <div class="export-import" style="margin-top: 24px;">
-                    <button class="btn btn-secondary" onclick="exportData()">📥 Exportar datos</button>
-                    <button class="btn btn-secondary" onclick="document.getElementById('import-file').click()">📤 Importar datos</button>
-                    <input type="file" id="import-file" style="display: none;" accept=".json" onchange="importData(this)">
-                </div>
+                    <p class="section-title">Configuración</p>
+                    <div class="form-group">
+                        <label>Nombre del administrador</label>
+                        <input type="text" id="admin-name" placeholder="Ej: Papá, Mamá...">
+                    </div>
 
-                <button class="btn btn-danger" onclick="clearAllData()" style="width: 100%; margin-top: 16px;">
-                    Borrar todos los datos
-                </button>
+                    <div class="share-section">
+                        <h3>🔗 Compartir con la familia</h3>
+                        <p>Genera un enlace para que todos los miembros de tu familia puedan acceder a los mismos tokens.</p>
+                        <button class="btn btn-secondary" onclick="generateShareLink()" style="width: 100%; margin-bottom: 12px;">
+                            Generar enlace de familia
+                        </button>
+                        <div id="share-container" style="display: none;">
+                            <div class="share-url" id="share-url"></div>
+                            <button class="btn btn-primary" onclick="copyShareLink()" style="margin-top: 12px;">
+                                Copiar enlace
+                            </button>
+                        </div>
+                    </div>
+
+                    <p class="section-title" style="margin-top: 24px;">Datos</p>
+                    <div class="action-grid">
+                        <button class="btn btn-secondary" onclick="exportData()">
+                            <span>📥</span> Exportar
+                        </button>
+                        <button class="btn btn-secondary" onclick="document.getElementById('import-file').click()">
+                            <span>📤</span> Importar
+                        </button>
+                        <input type="file" id="import-file" style="display: none;" accept=".json" onchange="importData(this)">
+                    </div>
+
+                    <button class="btn btn-danger" onclick="clearAllData()" style="width: 100%; margin-top: 16px;">
+                        <span>🗑️</span> Borrar todos los datos
+                    </button>
+                </div>
             </div>
         </div>
 
-        <div style="text-align: center; color: rgba(255,255,255,0.7); font-size: 0.85rem; margin-top: 20px;">
+        <footer class="app-footer">
             <p>Los datos se almacenan localmente en tu dispositivo</p>
-            <p style="margin-top: 4px;">Usa "Exportar" para hacer copias de seguridad</p>
-        </div>
+            <p>Usa "Exportar" para hacer copias de seguridad</p>
+        </footer>
     </div>
 
-    <div class="modal-overlay" id="modal">
+    <!-- FAB for mobile -->
+    <button class="fab" onclick="openModal()">+</button>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modal" onclick="if(event.target === this) closeModal()">
         <div class="modal">
-            <h2>Añadir nuevo token</h2>
+            <div class="modal-header">
+                <h2>Añadir nuevo token</h2>
+                <button class="modal-close" onclick="closeModal()">✕</button>
+            </div>
             
-            <div class="tabs" style="margin-bottom: 16px;">
+            <div class="tabs" style="margin-bottom: 20px;">
                 <button class="tab active" onclick="showAddTab('manual')">Manual</button>
                 <button class="tab" onclick="showAddTab('qr')">Desde QR</button>
             </div>
@@ -496,7 +1005,7 @@
 
             <div id="qr-tab" style="display: none;">
                 <div class="form-group">
-                    <label>URL del código QR (otpauth://)</label>
+                    <label>URL del código QR</label>
                     <input type="text" id="qr-url" placeholder="otpauth://totp/...">
                 </div>
                 <div class="qr-preview" id="qr-preview">
@@ -507,13 +1016,16 @@
             <button class="btn btn-primary" onclick="addToken()" style="margin-top: 8px;">
                 Guardar Token
             </button>
-            <button class="btn btn-secondary" onclick="closeModal()" style="width: 100%; margin-top: 8px;">
+            <button class="btn btn-ghost" onclick="closeModal()" style="width: 100%; margin-top: 8px;">
                 Cancelar
             </button>
         </div>
     </div>
 
-    <div class="toast" id="toast"></div>
+    <div class="toast" id="toast">
+        <span class="toast-icon" id="toast-icon">✓</span>
+        <span id="toast-message">Mensaje</span>
+    </div>
 
     <script>
         // Base32 decoding
@@ -577,20 +1089,27 @@
         // State management
         let tokens = JSON.parse(localStorage.getItem('familiaAuth_tokens') || '[]');
         let updateInterval;
+        let currentCodes = {};
 
         function saveTokens() {
             localStorage.setItem('familiaAuth_tokens', JSON.stringify(tokens));
         }
 
-        function showToast(message) {
+        function showToast(message, type = 'success') {
             const toast = document.getElementById('toast');
-            toast.textContent = message;
+            const icon = document.getElementById('toast-icon');
+            const msg = document.getElementById('toast-message');
+            
+            msg.textContent = message;
+            icon.textContent = type === 'success' ? '✓' : '✕';
+            icon.className = 'toast-icon ' + type;
+            
             toast.classList.add('show');
             setTimeout(() => toast.classList.remove('show'), 3000);
         }
 
         function showTab(tab) {
-            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tabs .tab').forEach(t => t.classList.remove('active'));
             event.target.classList.add('active');
             
             if (tab === 'tokens') {
@@ -600,8 +1119,15 @@
             } else {
                 document.getElementById('tokens-tab').style.display = 'none';
                 document.getElementById('manage-tab').style.display = 'block';
-                document.getElementById('admin-name').value = localStorage.getItem('familiaAuth_admin') || '';
+                updateStats();
             }
+        }
+
+        function updateStats() {
+            document.getElementById('stat-count').textContent = tokens.length;
+            document.getElementById('stat-active').textContent = tokens.length;
+            document.getElementById('stat-family').textContent = localStorage.getItem('familiaAuth_admin')?.substring(0, 3) || '-';
+            document.getElementById('admin-name').value = localStorage.getItem('familiaAuth_admin') || '';
         }
 
         function showAddTab(tab) {
@@ -619,14 +1145,18 @@
 
         function openModal() {
             document.getElementById('modal').classList.add('active');
+            document.body.style.overflow = 'hidden';
             document.getElementById('service-name').value = '';
             document.getElementById('service-user').value = '';
             document.getElementById('secret-key').value = '';
             document.getElementById('qr-url').value = '';
+            document.getElementById('qr-preview').className = 'qr-preview';
+            document.getElementById('qr-preview').textContent = 'Se mostrará la información del QR aquí';
         }
 
         function closeModal() {
             document.getElementById('modal').classList.remove('active');
+            document.body.style.overflow = '';
         }
 
         function parseOtpauthUrl(url) {
@@ -655,16 +1185,15 @@
             const preview = document.getElementById('qr-preview');
             if (parsed) {
                 preview.innerHTML = `
-                    <strong>Servicio:</strong> ${parsed.name}<br>
-                    <strong>Usuario:</strong> ${parsed.user || 'N/A'}<<br>
-                    <strong>Secreto:</strong> ${parsed.secret ? '✓ Detectado' : '✗ No encontrado'}
+                    <div style="margin-bottom: 8px; font-weight: 600;">✓ QR detectado</div>
+                    <div><strong>Servicio:</strong> ${escapeHtml(parsed.name)}</div>
+                    <div><strong>Usuario:</strong> ${escapeHtml(parsed.user || 'N/A')}</div>
+                    <div><strong>Secreto:</strong> ${parsed.secret ? '✓ Válido' : '✗ No encontrado'}</div>
                 `;
-                preview.style.borderColor = '#48bb78';
-                preview.style.background = '#f0fff4';
+                preview.className = 'qr-preview valid';
             } else {
-                preview.textContent = 'URL no válida. Formato esperado: otpauth://totp/...';
-                preview.style.borderColor = '#fc8181';
-                preview.style.background = '#fff5f5';
+                preview.textContent = 'URL no válida. Formato: otpauth://totp/...';
+                preview.className = 'qr-preview invalid';
             }
         });
 
@@ -681,7 +1210,7 @@
                 const url = document.getElementById('qr-url').value.trim();
                 const parsed = parseOtpauthUrl(url);
                 if (!parsed || !parsed.secret) {
-                    showToast('URL inválida o secreto no encontrado');
+                    showToast('URL inválida o secreto no encontrado', 'error');
                     return;
                 }
                 name = parsed.name;
@@ -690,14 +1219,13 @@
             }
 
             if (!name || !secret) {
-                showToast('Completa los campos obligatorios');
+                showToast('Completa los campos obligatorios', 'error');
                 return;
             }
 
-            // Validate base32
             const cleanSecret = secret.replace(/[^A-Z2-7]/g, '');
             if (cleanSecret.length < 8) {
-                showToast('La clave secreta parece inválida (mínimo 8 caracteres base32)');
+                showToast('La clave secreta parece inválida', 'error');
                 return;
             }
 
@@ -729,11 +1257,9 @@
             if (tokens.length === 0) {
                 container.innerHTML = `
                     <div class="empty-state">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
-                        </svg>
-                        <p>No hay tokens configurados</p>
-                        <p style="font-size: 0.9rem; margin-top: 8px;">Añade tu primer token de autenticación</p>
+                        <div class="empty-state-icon">🔑</div>
+                        <h3>No hay tokens configurados</h3>
+                        <p>Añade tu primer token de autenticación</p>
                     </div>
                 `;
                 return;
@@ -743,24 +1269,28 @@
             
             for (const token of tokens) {
                 const div = document.createElement('div');
-                div.className = 'token-card';
+                div.className = 'token-item';
                 div.innerHTML = `
-                    <div class="token-info">
+                    <div class="token-icon">${getServiceIcon(token.name)}</div>
+                    <div class="token-content">
                         <div class="token-name">${escapeHtml(token.name)}</div>
                         ${token.user ? `<div class="token-user">${escapeHtml(token.user)}</div>` : ''}
                         <div class="token-code" id="code-${token.id}">------</div>
                     </div>
-                    <div class="token-actions">
-                        <div class="timer">
-                            <svg width="48" height="48" viewBox="0 0 48 48">
-                                <circle class="bg" cx="24" cy="24" r="20"/>
-                                <circle class="progress" id="progress-${token.id}" cx="24" cy="24" r="20" 
-                                    stroke-dasharray="125.6" stroke-dashoffset="0"/>
+                    <div class="token-timer">
+                        <div class="timer-ring">
+                            <svg viewBox="0 0 44 44">
+                                <circle class="bg" cx="22" cy="22" r="18"/>
+                                <circle class="progress" id="progress-${token.id}" cx="22" cy="22" r="18" 
+                                    stroke-dasharray="113.1" stroke-dashoffset="0"/>
                             </svg>
                             <div class="timer-text" id="timer-${token.id}">30</div>
                         </div>
-                        <button class="btn btn-danger" onclick="deleteToken(${token.id})" style="padding: 6px 12px; font-size: 0.75rem;">
-                            Eliminar
+                        <button class="btn-icon" onclick="deleteToken(${token.id})" title="Eliminar">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="3 6 5 6 21 6"></polyline>
+                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                            </svg>
                         </button>
                     </div>
                 `;
@@ -768,6 +1298,30 @@
             }
 
             updateCodes();
+        }
+
+        function getServiceIcon(name) {
+            const icons = {
+                'google': 'G',
+                'gmail': 'M',
+                'github': 'H',
+                'dropbox': 'D',
+                'facebook': 'F',
+                'instagram': 'I',
+                'twitter': 'X',
+                'amazon': 'A',
+                'apple': '',
+                'microsoft': 'W',
+                'discord': 'C',
+                'slack': 'S',
+                'spotify': '♪',
+                'netflix': 'N',
+                'paypal': 'P',
+                'binance': 'B',
+                'coinbase': '₿',
+            };
+            const key = name.toLowerCase();
+            return icons[key] || key.charAt(0).toUpperCase();
         }
 
         function escapeHtml(text) {
@@ -784,21 +1338,27 @@
                     const timerEl = document.getElementById(`timer-${token.id}`);
                     const progressEl = document.getElementById(`progress-${token.id}`);
                     
-                    if (codeEl) codeEl.textContent = result.code;
+                    if (codeEl) {
+                        if (currentCodes[token.id] !== result.code) {
+                            codeEl.textContent = result.code;
+                            codeEl.classList.add('updating');
+                            setTimeout(() => codeEl.classList.remove('updating'), 300);
+                            currentCodes[token.id] = result.code;
+                        }
+                    }
+                    
                     if (timerEl) timerEl.textContent = result.remaining;
                     
                     if (progressEl) {
-                        const circumference = 2 * Math.PI * 20;
+                        const circumference = 2 * Math.PI * 18;
                         const offset = circumference - (result.remaining / 30) * circumference;
                         progressEl.style.strokeDashoffset = offset;
                         
-                        // Color warning
+                        progressEl.classList.remove('warning', 'danger');
                         if (result.remaining <= 5) {
-                            progressEl.style.stroke = '#e53e3e';
+                            progressEl.classList.add('danger');
                         } else if (result.remaining <= 10) {
-                            progressEl.style.stroke = '#d69e2e';
-                        } else {
-                            progressEl.style.stroke = '#1877c3';
+                            progressEl.classList.add('warning');
                         }
                     }
                 } catch (e) {
@@ -809,7 +1369,7 @@
 
         function generateShareLink() {
             if (tokens.length === 0) {
-                showToast('No hay tokens para compartir');
+                showToast('No hay tokens para compartir', 'error');
                 return;
             }
             
@@ -852,7 +1412,7 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `familia-auth-backup-${new Date().toISOString().split('T')[0]}.json`;
+            a.download = `family-authenticator-backup-${new Date().toISOString().split('T')[0]}.json`;
             a.click();
             URL.revokeObjectURL(url);
             showToast('Datos exportados');
@@ -877,7 +1437,7 @@
                         throw new Error('Formato inválido');
                     }
                 } catch (err) {
-                    showToast('Error al importar: archivo inválido');
+                    showToast('Error al importar: archivo inválido', 'error');
                 }
                 input.value = '';
             };
@@ -895,7 +1455,6 @@
             showToast('Todos los datos han sido eliminados');
         }
 
-        // Check for import from URL hash
         function checkImportFromUrl() {
             const hash = window.location.hash;
             if (hash.startsWith('#import=')) {
@@ -907,10 +1466,8 @@
                     if (data.tokens && Array.isArray(data.tokens)) {
                         const count = data.tokens.length;
                         if (confirm(`¿Importar ${count} tokens compartidos por ${data.admin || 'alguien'}?`)) {
-                            // Merge or replace
                             const mode = confirm('¿Mantener tokens existentes? (Cancelar = Reemplazar todo)');
                             if (mode) {
-                                // Merge, avoid duplicates by secret
                                 const existingSecrets = new Set(tokens.map(t => t.secret));
                                 data.tokens.forEach(t => {
                                     if (!existingSecrets.has(t.secret)) {
@@ -924,12 +1481,11 @@
                             renderTokens();
                             showToast('Tokens importados');
                         }
-                        // Clear hash
                         history.replaceState(null, null, ' ');
                     }
                 } catch (e) {
                     console.error('Import error:', e);
-                    showToast('Error al importar desde URL');
+                    showToast('Error al importar desde URL', 'error');
                 }
             }
         }
@@ -939,7 +1495,6 @@
             renderTokens();
             checkImportFromUrl();
             
-            // Update every second
             updateInterval = setInterval(updateCodes, 1000);
             
             // Service worker for PWA
@@ -955,7 +1510,6 @@
             }
         });
 
-        // Cleanup
         window.addEventListener('beforeunload', () => {
             if (updateInterval) clearInterval(updateInterval);
         });
