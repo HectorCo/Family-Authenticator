@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FamiliaAuth - Autenticador Familiar</title>
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiRmFtaWxpYUF1dGgiLCJzaG9ydF9uYW1lIjoiRmFtaWxpYUF1dGgiLCJzdGFydF91cmwiOiIuIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJiYWNrZ3JvdW5kX2NvbG9yIjoiI2Y1ZjVmNSIsInRoZW1lX2NvbG9yIjoiIzE4NzdjMyJ9">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2rem;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        header p {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 50px rgba(0,0,0,0.15);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 10px;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: #1877c3;
+            color: white;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .btn-primary:hover {
+            background: #1565a8;
+            transform: translateY(-1px);
+        }
+
+        .btn-danger {
+            background: #e53e3e;
+            color: white;
+            padding: 8px 16px;
+            font-size: 0.85rem;
+        }
+
+        .btn-danger:hover {
+            background: #c53030;
+        }
+
+        .btn-secondary {
+            background: #edf2f7;
+            color: #4a5568;
+            padding: 8px 16px;
+            font-size: 0.85rem;
+        }
+
+        .btn-secondary:hover {
+            background: #e2e8f0;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #4a5568;
+            font-size: 0.9rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #1877c3;
+        }
+
+        .token-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+            border-radius: 12px;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .token-card:hover {
+            border-color: #1877c3;
+        }
+
+        .token-info {
+            flex: 1;
+        }
+
+        .token-name {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #2d3748;
+            margin-bottom: 4px;
+        }
+
+        .token-user {
+            font-size: 0.85rem;
+            color: #718096;
+            margin-bottom: 8px;
+        }
+
+        .token-code {
+            font-family: 'Courier New', monospace;
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1877c3;
+            letter-spacing: 4px;
+            user-select: all;
+        }
+
+        .token-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: flex-end;
+        }
+
+        .timer {
+            width: 48px;
+            height: 48px;
+            position: relative;
+        }
+
+        .timer svg {
+            transform: rotate(-90deg);
+        }
+
+        .timer circle {
+            fill: none;
+            stroke-width: 4;
+        }
+
+        .timer .bg {
+            stroke: #e2e8f0;
+        }
+
+        .timer .progress {
+            stroke: #1877c3;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.5s linear;
+        }
+
+        .timer-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #4a5568;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #718096;
+        }
+
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 20px;
+            padding: 32px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalIn 0.3s ease;
+        }
+
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .modal h2 {
+            margin-bottom: 20px;
+            color: #2d3748;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #718096;
+        }
+
+        .qr-preview {
+            background: #f7fafc;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            margin: 16px 0;
+            font-family: monospace;
+            word-break: break-all;
+            font-size: 0.85rem;
+            color: #4a5568;
+            border: 2px dashed #cbd5e0;
+        }
+
+        .share-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .share-url {
+            background: #edf2f7;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            word-break: break-all;
+            margin: 8px 0;
+            font-family: monospace;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 8px;
+        }
+
+        .tab {
+            padding: 8px 16px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-weight: 600;
+            color: #718096;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .tab.active {
+            color: #1877c3;
+            background: #ebf8ff;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #2d3748;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 2000;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .family-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #c6f6d5;
+            color: #22543d;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .export-import {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        @media (max-width: 480px) {
+            .token-code {
+                font-size: 1.5rem;
+            }
+            
+            .export-import {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔐 FamiliaAuth</h1>
+            <p>Autenticador TOTP para tu familia</p>
+        </header>
+
+        <div class="card">
+            <div class="tabs">
+                <button class="tab active" onclick="showTab('tokens')">Tokens</button>
+                <button class="tab" onclick="showTab('manage')">Gestionar</button>
+            </div>
+
+            <div id="tokens-tab">
+                <div id="tokens-list">
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                        </svg>
+                        <p>No hay tokens configurados</p>
+                        <p style="font-size: 0.9rem; margin-top: 8px;">Añade tu primer token de autenticación</p>
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="openModal()" style="margin-top: 16px;">
+                    <span>+</span> Añadir Token
+                </button>
+            </div>
+
+            <div id="manage-tab" style="display: none;">
+                <div class="card-header">
+                    <span class="card-title">Configuración Familiar</span>
+                </div>
+                
+                <div class="form-group">
+                    <label>Nombre del administrador familiar</label>
+                    <input type="text" id="admin-name" placeholder="Ej: Papá, Mamá...">
+                </div>
+
+                <div class="share-section">
+                    <h3 style="margin-bottom: 12px; color: #2d3748;">Compartir configuración</h3>
+                    <p style="font-size: 0.9rem; color: #718096; margin-bottom: 12px;">
+                        Copia este enlace para compartir todos los tokens con tu familia. 
+                        <strong>¡Guárdalo en un lugar seguro!</strong>
+                    </p>
+                    <button class="btn btn-secondary" onclick="generateShareLink()" style="width: 100%; margin-bottom: 12px;">
+                        Generar enlace de familia
+                    </button>
+                    <div id="share-container" style="display: none;">
+                        <div class="share-url" id="share-url"></div>
+                        <button class="btn btn-primary" onclick="copyShareLink()" style="margin-top: 8px;">
+                            Copiar enlace
+                        </button>
+                    </div>
+                </div>
+
+                <div class="export-import" style="margin-top: 24px;">
+                    <button class="btn btn-secondary" onclick="exportData()">📥 Exportar datos</button>
+                    <button class="btn btn-secondary" onclick="document.getElementById('import-file').click()">📤 Importar datos</button>
+                    <input type="file" id="import-file" style="display: none;" accept=".json" onchange="importData(this)">
+                </div>
+
+                <button class="btn btn-danger" onclick="clearAllData()" style="width: 100%; margin-top: 16px;">
+                    Borrar todos los datos
+                </button>
+            </div>
+        </div>
+
+        <div style="text-align: center; color: rgba(255,255,255,0.7); font-size: 0.85rem; margin-top: 20px;">
+            <p>Los datos se almacenan localmente en tu dispositivo</p>
+            <p style="margin-top: 4px;">Usa "Exportar" para hacer copias de seguridad</p>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal">
+        <div class="modal">
+            <h2>Añadir nuevo token</h2>
+            
+            <div class="tabs" style="margin-bottom: 16px;">
+                <button class="tab active" onclick="showAddTab('manual')">Manual</button>
+                <button class="tab" onclick="showAddTab('qr')">Desde QR</button>
+            </div>
+
+            <div id="manual-tab">
+                <div class="form-group">
+                    <label>Nombre del servicio</label>
+                    <input type="text" id="service-name" placeholder="Ej: Google, Dropbox, Banco...">
+                </div>
+                <div class="form-group">
+                    <label>Usuario / Email</label>
+                    <input type="text" id="service-user" placeholder="Ej: papa@gmail.com">
+                </div>
+                <div class="form-group">
+                    <label>Clave secreta (Base32)</label>
+                    <input type="text" id="secret-key" placeholder="Ej: JBSWY3DPEHPK3PXP">
+                </div>
+            </div>
+
+            <div id="qr-tab" style="display: none;">
+                <div class="form-group">
+                    <label>URL del código QR (otpauth://)</label>
+                    <input type="text" id="qr-url" placeholder="otpauth://totp/...">
+                </div>
+                <div class="qr-preview" id="qr-preview">
+                    Se mostrará la información del QR aquí
+                </div>
+            </div>
+
+            <button class="btn btn-primary" onclick="addToken()" style="margin-top: 8px;">
+                Guardar Token
+            </button>
+            <button class="btn btn-secondary" onclick="closeModal()" style="width: 100%; margin-top: 8px;">
+                Cancelar
+            </button>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // Base32 decoding
+        const base32chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+        
+        function base32ToHex(base32) {
+            base32 = base32.toUpperCase().replace(/[^A-Z2-7]/g, '');
+            let bits = '';
+            for (let i = 0; i < base32.length; i++) {
+                const val = base32chars.indexOf(base32[i]);
+                bits += val.toString(2).padStart(5, '0');
+            }
+            let hex = '';
+            for (let i = 0; i + 4 <= bits.length; i += 4) {
+                hex += parseInt(bits.substr(i, 4), 2).toString(16);
+            }
+            return hex;
+        }
+
+        function hexToBytes(hex) {
+            const bytes = [];
+            for (let i = 0; i < hex.length; i += 2) {
+                bytes.push(parseInt(hex.substr(i, 2), 16));
+            }
+            return new Uint8Array(bytes);
+        }
+
+        // HMAC-SHA1
+        async function hmacSha1(key, message) {
+            const cryptoKey = await crypto.subtle.importKey(
+                'raw', key, { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']
+            );
+            const signature = await crypto.subtle.sign('HMAC', cryptoKey, message);
+            return new Uint8Array(signature);
+        }
+
+        // Generate TOTP
+        async function generateTOTP(secret, period = 30, digits = 6) {
+            const key = hexToBytes(base32ToHex(secret));
+            const epoch = Math.floor(Date.now() / 1000);
+            const counter = Math.floor(epoch / period);
+            
+            const counterBuffer = new ArrayBuffer(8);
+            const view = new DataView(counterBuffer);
+            view.setUint32(0, 0);
+            view.setUint32(4, counter, false);
+            
+            const hmac = await hmacSha1(key, counterBuffer);
+            const offset = hmac[hmac.length - 1] & 0x0f;
+            const code = ((hmac[offset] & 0x7f) << 24 |
+                         (hmac[offset + 1] & 0xff) << 16 |
+                         (hmac[offset + 2] & 0xff) << 8 |
+                         (hmac[offset + 3] & 0xff)) % Math.pow(10, digits);
+            
+            return {
+                code: code.toString().padStart(digits, '0'),
+                remaining: period - (epoch % period)
+            };
+        }
+
+        // State management
+        let tokens = JSON.parse(localStorage.getItem('familiaAuth_tokens') || '[]');
+        let updateInterval;
+
+        function saveTokens() {
+            localStorage.setItem('familiaAuth_tokens', JSON.stringify(tokens));
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        function showTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if (tab === 'tokens') {
+                document.getElementById('tokens-tab').style.display = 'block';
+                document.getElementById('manage-tab').style.display = 'none';
+                renderTokens();
+            } else {
+                document.getElementById('tokens-tab').style.display = 'none';
+                document.getElementById('manage-tab').style.display = 'block';
+                document.getElementById('admin-name').value = localStorage.getItem('familiaAuth_admin') || '';
+            }
+        }
+
+        function showAddTab(tab) {
+            document.querySelectorAll('#modal .tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if (tab === 'manual') {
+                document.getElementById('manual-tab').style.display = 'block';
+                document.getElementById('qr-tab').style.display = 'none';
+            } else {
+                document.getElementById('manual-tab').style.display = 'none';
+                document.getElementById('qr-tab').style.display = 'block';
+            }
+        }
+
+        function openModal() {
+            document.getElementById('modal').classList.add('active');
+            document.getElementById('service-name').value = '';
+            document.getElementById('service-user').value = '';
+            document.getElementById('secret-key').value = '';
+            document.getElementById('qr-url').value = '';
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+        }
+
+        function parseOtpauthUrl(url) {
+            try {
+                const urlObj = new URL(url);
+                if (urlObj.protocol !== 'otpauth:') return null;
+                
+                const path = decodeURIComponent(urlObj.pathname).replace('//', '');
+                const parts = path.split(':');
+                const issuer = parts[0] || urlObj.searchParams.get('issuer') || '';
+                const account = parts[1] || '';
+                const secret = urlObj.searchParams.get('secret') || '';
+                
+                return {
+                    name: issuer || account || 'Servicio',
+                    user: account,
+                    secret: secret
+                };
+            } catch (e) {
+                return null;
+            }
+        }
+
+        document.getElementById('qr-url').addEventListener('input', function() {
+            const parsed = parseOtpauthUrl(this.value);
+            const preview = document.getElementById('qr-preview');
+            if (parsed) {
+                preview.innerHTML = `
+                    <strong>Servicio:</strong> ${parsed.name}<br>
+                    <strong>Usuario:</strong> ${parsed.user || 'N/A'}<<br>
+                    <strong>Secreto:</strong> ${parsed.secret ? '✓ Detectado' : '✗ No encontrado'}
+                `;
+                preview.style.borderColor = '#48bb78';
+                preview.style.background = '#f0fff4';
+            } else {
+                preview.textContent = 'URL no válida. Formato esperado: otpauth://totp/...';
+                preview.style.borderColor = '#fc8181';
+                preview.style.background = '#fff5f5';
+            }
+        });
+
+        function addToken() {
+            let name, user, secret;
+
+            const manualTab = document.getElementById('manual-tab').style.display !== 'none';
+            
+            if (manualTab) {
+                name = document.getElementById('service-name').value.trim();
+                user = document.getElementById('service-user').value.trim();
+                secret = document.getElementById('secret-key').value.trim().toUpperCase();
+            } else {
+                const url = document.getElementById('qr-url').value.trim();
+                const parsed = parseOtpauthUrl(url);
+                if (!parsed || !parsed.secret) {
+                    showToast('URL inválida o secreto no encontrado');
+                    return;
+                }
+                name = parsed.name;
+                user = parsed.user || '';
+                secret = parsed.secret;
+            }
+
+            if (!name || !secret) {
+                showToast('Completa los campos obligatorios');
+                return;
+            }
+
+            // Validate base32
+            const cleanSecret = secret.replace(/[^A-Z2-7]/g, '');
+            if (cleanSecret.length < 8) {
+                showToast('La clave secreta parece inválida (mínimo 8 caracteres base32)');
+                return;
+            }
+
+            tokens.push({
+                id: Date.now(),
+                name,
+                user,
+                secret: cleanSecret,
+                addedAt: new Date().toISOString()
+            });
+
+            saveTokens();
+            closeModal();
+            showToast('Token añadido correctamente');
+            renderTokens();
+        }
+
+        function deleteToken(id) {
+            if (!confirm('¿Eliminar este token?')) return;
+            tokens = tokens.filter(t => t.id !== id);
+            saveTokens();
+            renderTokens();
+            showToast('Token eliminado');
+        }
+
+        async function renderTokens() {
+            const container = document.getElementById('tokens-list');
+            
+            if (tokens.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                        </svg>
+                        <p>No hay tokens configurados</p>
+                        <p style="font-size: 0.9rem; margin-top: 8px;">Añade tu primer token de autenticación</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = '';
+            
+            for (const token of tokens) {
+                const div = document.createElement('div');
+                div.className = 'token-card';
+                div.innerHTML = `
+                    <div class="token-info">
+                        <div class="token-name">${escapeHtml(token.name)}</div>
+                        ${token.user ? `<div class="token-user">${escapeHtml(token.user)}</div>` : ''}
+                        <div class="token-code" id="code-${token.id}">------</div>
+                    </div>
+                    <div class="token-actions">
+                        <div class="timer">
+                            <svg width="48" height="48" viewBox="0 0 48 48">
+                                <circle class="bg" cx="24" cy="24" r="20"/>
+                                <circle class="progress" id="progress-${token.id}" cx="24" cy="24" r="20" 
+                                    stroke-dasharray="125.6" stroke-dashoffset="0"/>
+                            </svg>
+                            <div class="timer-text" id="timer-${token.id}">30</div>
+                        </div>
+                        <button class="btn btn-danger" onclick="deleteToken(${token.id})" style="padding: 6px 12px; font-size: 0.75rem;">
+                            Eliminar
+                        </button>
+                    </div>
+                `;
+                container.appendChild(div);
+            }
+
+            updateCodes();
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        async function updateCodes() {
+            for (const token of tokens) {
+                try {
+                    const result = await generateTOTP(token.secret);
+                    const codeEl = document.getElementById(`code-${token.id}`);
+                    const timerEl = document.getElementById(`timer-${token.id}`);
+                    const progressEl = document.getElementById(`progress-${token.id}`);
+                    
+                    if (codeEl) codeEl.textContent = result.code;
+                    if (timerEl) timerEl.textContent = result.remaining;
+                    
+                    if (progressEl) {
+                        const circumference = 2 * Math.PI * 20;
+                        const offset = circumference - (result.remaining / 30) * circumference;
+                        progressEl.style.strokeDashoffset = offset;
+                        
+                        // Color warning
+                        if (result.remaining <= 5) {
+                            progressEl.style.stroke = '#e53e3e';
+                        } else if (result.remaining <= 10) {
+                            progressEl.style.stroke = '#d69e2e';
+                        } else {
+                            progressEl.style.stroke = '#1877c3';
+                        }
+                    }
+                } catch (e) {
+                    console.error('Error generating TOTP:', e);
+                }
+            }
+        }
+
+        function generateShareLink() {
+            if (tokens.length === 0) {
+                showToast('No hay tokens para compartir');
+                return;
+            }
+            
+            const admin = document.getElementById('admin-name').value.trim();
+            if (admin) {
+                localStorage.setItem('familiaAuth_admin', admin);
+            }
+            
+            const data = {
+                v: 1,
+                admin: admin || 'Familia',
+                tokens: tokens,
+                createdAt: new Date().toISOString()
+            };
+            
+            const json = JSON.stringify(data);
+            const compressed = btoa(unescape(encodeURIComponent(json)));
+            const url = `${window.location.origin}${window.location.pathname}#import=${compressed}`;
+            
+            document.getElementById('share-url').textContent = url;
+            document.getElementById('share-container').style.display = 'block';
+            showToast('Enlace generado');
+        }
+
+        function copyShareLink() {
+            const url = document.getElementById('share-url').textContent;
+            navigator.clipboard.writeText(url).then(() => {
+                showToast('Enlace copiado al portapapeles');
+            });
+        }
+
+        function exportData() {
+            const data = {
+                version: 'familia-auth-1',
+                exportDate: new Date().toISOString(),
+                tokens: tokens
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `familia-auth-backup-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Datos exportados');
+        }
+
+        function importData(input) {
+            const file = input.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (data.tokens && Array.isArray(data.tokens)) {
+                        if (confirm(`¿Importar ${data.tokens.length} tokens? Esto reemplazará los actuales.`)) {
+                            tokens = data.tokens;
+                            saveTokens();
+                            renderTokens();
+                            showToast('Datos importados correctamente');
+                        }
+                    } else {
+                        throw new Error('Formato inválido');
+                    }
+                } catch (err) {
+                    showToast('Error al importar: archivo inválido');
+                }
+                input.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function clearAllData() {
+            if (!confirm('¿ESTÁS SEGURO? Se eliminarán TODOS los tokens permanentemente.')) return;
+            if (!confirm('Última confirmación: ¿borrar todo?')) return;
+            
+            tokens = [];
+            saveTokens();
+            localStorage.removeItem('familiaAuth_admin');
+            renderTokens();
+            showToast('Todos los datos han sido eliminados');
+        }
+
+        // Check for import from URL hash
+        function checkImportFromUrl() {
+            const hash = window.location.hash;
+            if (hash.startsWith('#import=')) {
+                try {
+                    const compressed = hash.replace('#import=', '');
+                    const json = decodeURIComponent(escape(atob(compressed)));
+                    const data = JSON.parse(json);
+                    
+                    if (data.tokens && Array.isArray(data.tokens)) {
+                        const count = data.tokens.length;
+                        if (confirm(`¿Importar ${count} tokens compartidos por ${data.admin || 'alguien'}?`)) {
+                            // Merge or replace
+                            const mode = confirm('¿Mantener tokens existentes? (Cancelar = Reemplazar todo)');
+                            if (mode) {
+                                // Merge, avoid duplicates by secret
+                                const existingSecrets = new Set(tokens.map(t => t.secret));
+                                data.tokens.forEach(t => {
+                                    if (!existingSecrets.has(t.secret)) {
+                                        tokens.push({...t, id: Date.now() + Math.random()});
+                                    }
+                                });
+                            } else {
+                                tokens = data.tokens.map(t => ({...t, id: Date.now() + Math.random()}));
+                            }
+                            saveTokens();
+                            renderTokens();
+                            showToast('Tokens importados');
+                        }
+                        // Clear hash
+                        history.replaceState(null, null, ' ');
+                    }
+                } catch (e) {
+                    console.error('Import error:', e);
+                    showToast('Error al importar desde URL');
+                }
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTokens();
+            checkImportFromUrl();
+            
+            // Update every second
+            updateInterval = setInterval(updateCodes, 1000);
+            
+            // Service worker for PWA
+            if ('serviceWorker' in navigator) {
+                const swCode = `
+                    self.addEventListener('install', e => e.waitUntil(self.skipWaiting()));
+                    self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+                    self.addEventListener('fetch', e => e.respondWith(fetch(e.request).catch(() => new Response('Offline'))));
+                `;
+                const blob = new Blob([swCode], { type: 'application/javascript' });
+                const swUrl = URL.createObjectURL(blob);
+                navigator.serviceWorker.register(swUrl).catch(() => {});
+            }
+        });
+
+        // Cleanup
+        window.addEventListener('beforeunload', () => {
+            if (updateInterval) clearInterval(updateInterval);
+        });
+    </script>
+</body>
+</html>
